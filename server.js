@@ -15,7 +15,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const players = {};
 const COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#a855f7'];
 
-io.on('connection', (socket) => {
+io.on('connection', socket => {
   const color = COLORS[Object.keys(players).length % COLORS.length];
 
   players[socket.id] = {
@@ -28,13 +28,12 @@ io.on('connection', (socket) => {
     color
   };
 
-  socket.on('input', (input) => {
+  socket.on('input', input => {
     const p = players[socket.id];
     if (!p || !input) return;
 
     if (input.up) p.speed += 0.25;
     if (input.down) p.speed -= 0.175;
-
     p.speed *= 0.96;
 
     if (Math.abs(p.speed) > 0.2) {
@@ -49,14 +48,10 @@ io.on('connection', (socket) => {
     p.y = Math.max(20, Math.min(580, p.y));
   });
 
-  socket.on('disconnect', () => {
-    delete players[socket.id];
-  });
+  socket.on('disconnect', () => delete players[socket.id]);
 });
 
-setInterval(() => {
-  io.emit('state', players);
-}, 1000 / 30);
+setInterval(() => io.emit('state', players), 1000 / 30);
 
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
